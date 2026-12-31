@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#244b38"><meta name="description" content="Root to Bonsai — your personal bonsai tree journal">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="styles.css"><title>Root to Bonsai – Tree Journal</title>
+</head>
+<body>
+<header class="topbar"><div class="brand"><div class="mark">🌳</div><div><strong>Root to Bonsai</strong><small>TREE JOURNAL</small></div></div><span id="syncState" class="sync-pill">● Saved on device</span></header>
+<nav class="tabs" aria-label="Main navigation">
+<button class="tab active" data-view="dashboard">Overview</button><button class="tab" data-view="trees">My trees</button><button class="tab" data-view="propagation">Propagation</button><button class="tab" data-view="planner">Planner</button>
+</nav>
+<main>
+<section id="dashboard" class="view active">
+<div class="pagehead"><div><p class="eyebrow">YOUR COLLECTION</p><h1>Welcome back</h1><p class="muted">Every tree has a story. Keep yours growing.</p></div><button class="primary" id="dashAdd">＋ Add tree</button></div>
+<div class="stats"><article class="stat"><b id="treeCount">0</b><span>Trees</span></article><article class="stat"><b id="batchCount">0</b><span>Seed batches</span></article><article class="stat"><b id="taskCount">0</b><span>Open tasks</span></article></div>
+<div class="section-title"><h2>Recently updated</h2><button class="text-btn" data-goto="trees">View all →</button></div><div id="recentTrees" class="tree-grid"></div>
+<div class="panel tip"><div class="tip-icon">🌱</div><div><b>Beginner's reminder</b><p>Observe first, then act. A healthy tree is more important than a quick styling result.</p></div></div>
+</section>
+<section id="trees" class="view">
+<div class="pagehead"><div><p class="eyebrow">YOUR COLLECTION</p><h1>My trees</h1><p class="muted">A permanent record for every tree.</p></div><button class="primary" id="addTree">＋ Add tree</button></div>
+<input id="treeSearch" class="search" placeholder="Search tree name or species…" autocomplete="off"><div id="treeList" class="tree-grid"></div>
+</section>
+<section id="profile" class="view"><button class="back" data-goto="trees">← My trees</button><div id="profileContent"></div></section>
+<section id="propagation" class="view">
+<div class="pagehead"><div><p class="eyebrow">FROM SEED TO TREE</p><h1>Propagation</h1><p class="muted">Track batches, treatments and germination.</p></div><button class="primary" id="addBatch">＋ New batch</button></div>
+<div class="stats"><article class="stat"><b id="seedTotal">0</b><span>Seeds planted</span></article><article class="stat"><b id="sproutTotal">0</b><span>Germinated</span></article><article class="stat"><b id="germRate">0%</b><span>Success rate</span></article></div><div id="batchList"></div>
+</section>
+<section id="planner" class="view">
+<div class="pagehead"><div><p class="eyebrow">PLAN YOUR NEXT STEPS</p><h1>Development planner</h1><p class="muted">Plan carefully. Let the tree set the pace.</p></div><button class="primary" id="addTask">＋ Add task</button></div><div id="taskList"></div>
+</section>
+</main>
+<footer><span>ROOT TO BONSAI · TREE JOURNAL</span><span>Version 0.2 · Local edition</span></footer>
+<div id="modal" class="modal" aria-hidden="true"><div class="modal-card"><div class="modal-head"><h2 id="modalTitle">Add record</h2><button class="icon-btn" id="closeModal" aria-label="Close">✕</button></div><form id="modalForm"><div id="modalFields"></div><div class="modal-actions"><button type="button" class="secondary" id="cancelModal">Cancel</button><button class="primary" type="submit" id="saveModal">Save</button></div></form></div></div>
+<input type="file" id="photoPicker" accept="image/*" capture="environment" hidden>
+<script src="app.js"></script>
+</body></html>
