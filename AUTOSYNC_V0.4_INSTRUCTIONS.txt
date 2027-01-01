@@ -1,0 +1,35 @@
+ROOT TO BONSAI – AUTOMATIC SYNC v0.4
+
+IMPORTANT
+This update is based on the exact v0.3 folder supplied for this project.
+Keep a copy of your current working folder and your downloaded JSON backup before replacing files.
+
+WHAT CHANGES
+- Local records continue saving immediately to IndexedDB.
+- When logged in and online, changes automatically upload after a short pause.
+- When a device has no local changes, it checks for a newer cloud snapshot and downloads it.
+- Trees, tree photos, measurements, work logs, propagation batches and planner tasks are included.
+- If another device has changed the cloud since this device last synced, the app refuses to overwrite that cloud version and displays a conflict warning.
+- The Account modal buttons become “Sync now” and “Check cloud”.
+
+IMPORTANT LIMITATION
+This is guarded whole-journal snapshot synchronisation, not a full field-by-field merge system.
+Do not edit the journal on two devices at the same time. If a conflict warning appears, stop editing and make a JSON export backup before choosing which copy to keep.
+
+INSTALL
+1. Keep your existing folder as a backup.
+2. In GitHub, open the root of repository root-to-bonsai-journal.
+3. Upload and replace the root files from this folder:
+   app.js, auth.js, index.html, styles.css, sw.js, manifest.webmanifest, README.md
+   and the icons folder contents.
+4. Do not upload this folder as a nested folder. The files must replace the existing repository-root files.
+5. Commit the changes.
+6. Wait for GitHub Pages to deploy.
+7. On each device, open the app while online and refresh/reopen it.
+8. Log in and allow it to check the cloud.
+
+SAFETY
+- Do not share passwords, publishable keys are browser-safe; never expose service-role keys.
+- Keep your downloaded JSON backup.
+- Do not delete the Supabase user_journals table or its RLS policies.
+- If the app reports a sync conflict, do not keep making edits on either device until the versions are reconciled.
