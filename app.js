@@ -43,3 +43,30 @@ function closePhotoViewer(){$('photoViewer').classList.remove('open');$('photoVi
 $('closePhotoViewer').onclick=closePhotoViewer;$('photoViewer').onclick=e=>{if(e.target===$('photoViewer'))closePhotoViewer()};document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('photoViewer').classList.contains('open'))closePhotoViewer()});
 async function init(){db=await openDB();await renderDashboard();if('serviceWorker'in navigator){try{await navigator.serviceWorker.register('./sw.js');$('syncState').textContent='● Saved on device'}catch(e){$('syncState').textContent='● Local mode'}}}
 init().catch(e=>{console.error(e);alert('The local database could not start. Please use a current version of Chrome.')});window.addEventListener('online',()=>$('syncState').textContent='● Online · local records safe');window.addEventListener('offline',()=>$('syncState').textContent='● Offline · local records safe');
+
+
+async function exportBackup(){
+  try{
+    const [trees,batches,tasks]=await Promise.all([all('trees'),all('batches'),all('tasks')]);
+    const backup={
+      app:'Root to Bonsai – Tree Journal',
+      formatVersion:1,
+      exportedAt:new Date().toISOString(),
+      data:{trees,batches,tasks}
+    };
+    const blob=new Blob([JSON.stringify(backup,null,2)],{type:'application/json'});
+    const url=URL.createObjectURL(blob);
+    const a=document.createElement('a');
+    a.href=url;
+    a.download='root-to-bonsai-backup-'+today()+'.json';
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(()=>URL.revokeObjectURL(url),1500);
+    alert('Your backup has been created. Keep the downloaded JSON file somewhere safe. It contains your tree records and photos.');
+  }catch(err){
+    console.error(err);
+    alert('Backup could not be created: '+err.message);
+  }
+}
+

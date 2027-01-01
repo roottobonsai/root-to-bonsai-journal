@@ -52,3 +52,9 @@ For a private app with real personal tree data, we should add authentication and
 3. Add reliable cloud sync with conflict handling.
 4. Add account authentication and private/public tree sharing.
 5. Add AI beginner development advisor.
+
+
+## Version 0.2.2 — Backup
+Use the **Backup** button in the app header to download a JSON backup of your tree profiles,
+photographs, propagation batches and planner tasks. Keep this file somewhere safe. The backup
+is not uploaded automatically and should not be committed to the public GitHub repository.

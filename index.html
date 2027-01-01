@@ -7,7 +7,7 @@
 <link rel="stylesheet" href="styles.css"><title>Root to Bonsai – Tree Journal</title>
 </head>
 <body>
-<header class="topbar"><div class="brand"><div class="mark">🌳</div><div><strong>Root to Bonsai</strong><small>TREE JOURNAL</small></div></div><span id="syncState" class="sync-pill">● Saved on device</span></header>
+<header class="topbar"><div class="brand"><div class="mark">🌳</div><div><strong>Root to Bonsai</strong><small>TREE JOURNAL</small></div></div><div class="top-actions"><button id="backupButton" class="secondary backup-button" type="button">↓ Backup</button><span id="syncState" class="sync-pill">● Saved on device</span></div></header>
 <nav class="tabs" aria-label="Main navigation">
 <button class="tab active" data-view="dashboard">Overview</button><button class="tab" data-view="trees">My trees</button><button class="tab" data-view="propagation">Propagation</button><button class="tab" data-view="planner">Planner</button>
 </nav>
@@ -31,9 +31,9 @@
 <div class="pagehead"><div><p class="eyebrow">PLAN YOUR NEXT STEPS</p><h1>Development planner</h1><p class="muted">Plan carefully. Let the tree set the pace.</p></div><button class="primary" id="addTask">＋ Add task</button></div><div id="taskList"></div>
 </section>
 </main>
-<footer><span>ROOT TO BONSAI · TREE JOURNAL</span><span>Version 0.2 · Local edition</span></footer>
+<footer><span>ROOT TO BONSAI · TREE JOURNAL</span><span>Version 0.2.2 · Backup edition</span></footer>
 <div id="modal" class="modal" aria-hidden="true"><div class="modal-card"><div class="modal-head"><h2 id="modalTitle">Add record</h2><button class="icon-btn" id="closeModal" aria-label="Close">✕</button></div><form id="modalForm"><div id="modalFields"></div><div class="modal-actions"><button type="button" class="secondary" id="cancelModal">Cancel</button><button class="primary" type="submit" id="saveModal">Save</button></div></form></div></div>
 <div id="photoViewer" class="photo-viewer" aria-hidden="true" role="dialog" aria-label="Full-screen tree photo"><button id="closePhotoViewer" class="photo-viewer-close" aria-label="Close photo">✕</button><img id="fullPhoto" alt="Full-size tree photograph"><div id="photoViewerCaption" class="photo-viewer-caption"></div></div>
 <input type="file" id="photoPicker" accept="image/*" capture="environment" hidden>
-<script src="app.js"></script>
+<script src="app.js"></script><script>document.getElementById("backupButton").addEventListener("click",exportBackup);</script>
 </body></html>
