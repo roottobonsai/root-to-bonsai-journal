@@ -43,7 +43,7 @@ function openPhotoViewer(photo){if(!photo?.data)return;$('fullPhoto').src=photo.
 function closePhotoViewer(){$('photoViewer').classList.remove('open');$('photoViewer').setAttribute('aria-hidden','true');$('fullPhoto').removeAttribute('src');document.body.classList.remove('photo-open')}
 $('closePhotoViewer').onclick=closePhotoViewer;$('photoViewer').onclick=e=>{if(e.target===$('photoViewer'))closePhotoViewer()};document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('photoViewer').classList.contains('open'))closePhotoViewer()});
 async function init(){db=await openDB();await renderDashboard();if('serviceWorker'in navigator){try{await navigator.serviceWorker.register('./sw.js');$('syncState').textContent='● Saved on device'}catch(e){$('syncState').textContent='● Local mode'}}}
-init().catch(e=>{console.error(e);alert('The local database could not start. Please use a current version of Chrome.')});window.addEventListener('online',()=>$('syncState').textContent='● Online · local records safe');window.addEventListener('offline',()=>$('syncState').textContent='● Offline · local records safe');
+window.journalReady=init().catch(e=>{console.error(e);alert('The local database could not start. Please use a current version of Chrome.');throw e});window.addEventListener('online',()=>$('syncState').textContent='● Online · checking sync…');window.addEventListener('offline',()=>$('syncState').textContent='● Offline · saved on device');
 
 
 async function exportBackup(){

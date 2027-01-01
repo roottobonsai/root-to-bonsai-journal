@@ -16,6 +16,25 @@ accountModal.addEventListener('click', e => { if (e.target === accountModal) hid
 function message(text) { byId('accountStatus').textContent = text; }
 function cloudMessage(text) { byId('cloudStatus').textContent = text; }
 const CLOUD_TABLE = 'user_journals';
+
+// Shared helpers used by both manual backup/restore and automatic sync.
+async function getSignedInUser() {
+  const { data, error } = await authClient.auth.getSession();
+  if (error) throw error;
+  if (!data?.session?.user) throw new Error('Please log in before syncing.');
+  return data.session.user;
+}
+async function collectLocalJournal() {
+  if (window.journalReady) await window.journalReady;
+  if (!db) throw new Error('The on-device journal is not ready yet.');
+  const readStore = store => new Promise((resolve, reject) => {
+    const request = db.transaction(store, 'readonly').objectStore(store).getAll();
+    request.onsuccess = () => resolve(request.result || []);
+    request.onerror = () => reject(request.error || new Error('Could not read ' + store + '.'));
+  });
+  const [trees, batches, tasks] = await Promise.all([readStore('trees'), readStore('batches'), readStore('tasks')]);
+  return { trees, batches, tasks };
+}
 function emailValue() { return byId('authEmail').value.trim(); }
 function passwordValue() { return byId('authPassword').value; }
 function setBusy(button, busy, label) { button.disabled = busy; if (busy) button.dataset.oldLabel = button.textContent; button.textContent = busy ? label : (button.dataset.oldLabel || button.textContent); }
@@ -29,7 +48,7 @@ async function refreshAccount() {
     byId('signedInEmail').textContent = 'Logged in as ' + (session.user.email || 'your account');
     message('Your account is active. Your existing tree records are still stored on this device.');
     byId('accountButton').textContent = 'My account';
-    cloudMessage('Your records are still stored on this device until you back them up.');
+    cloudMessage('Automatic sync is enabled when you are online. Changes are saved on this device first.');
   } else {
     message('Sign in or create an account. Your tree records remain safely stored on this device for now.');
     byId('accountButton').textContent = 'Account';
@@ -151,11 +170,13 @@ async function uploadCloudSnapshot(user, journal, expectedCloudAt) {
   return data.updated_at;
 }
 async function syncOnce() {
+  if (window.journalReady) await window.journalReady;
   if (!navigator.onLine) { setSyncState('● Offline · saved on device'); return; }
   const user = await getSignedInUser();
   const cloud = await fetchCloudSnapshot(user);
   const cloudAt = cloud?.updated_at || null;
   const meta = readSyncMeta();
+  if (meta.pending === true) localDirty = true;
 
   // New device / first run: never guess whether local or cloud should win.
   if (!firstSyncReady) {
@@ -177,7 +198,7 @@ async function syncOnce() {
         if (!journal) throw new Error('The cloud backup format could not be read.');
         await replaceLocalJournal(journal);
         lastCloudAt = cloudAt;
-        writeSyncMeta({ initialized: true, lastCloudAt });
+        writeSyncMeta({ initialized: true, lastCloudAt, pending: false });
         firstSyncReady = true;
         localDirty = false;
         await refreshJournalViews();
@@ -199,7 +220,7 @@ async function syncOnce() {
     const newAt = await uploadCloudSnapshot(user, await readJournal(), lastCloudAt);
     lastCloudAt = newAt;
     localDirty = false;
-    writeSyncMeta({ initialized: true, lastCloudAt });
+    writeSyncMeta({ initialized: true, lastCloudAt, pending: false });
     setSyncState('● Synced');
     cloudMessage('All changes are synced to your cloud journal.');
     return;
@@ -210,7 +231,7 @@ async function syncOnce() {
     if (!journal) throw new Error('The cloud backup format could not be read.');
     await replaceLocalJournal(journal);
     lastCloudAt = cloudAt;
-    writeSyncMeta({ initialized: true, lastCloudAt });
+    writeSyncMeta({ initialized: true, lastCloudAt, pending: false });
     await refreshJournalViews();
   }
   setSyncState(cloudAt ? '● Synced' : '● Saved on device');
@@ -219,7 +240,7 @@ async function pushLocalSnapshot(user, expectedAt) {
   const newAt = await uploadCloudSnapshot(user, await readJournal(), expectedAt);
   lastCloudAt = newAt;
   localDirty = false;
-  writeSyncMeta({ initialized: true, lastCloudAt });
+  writeSyncMeta({ initialized: true, lastCloudAt, pending: false });
   setSyncState('● Synced');
   cloudMessage('Cloud sync complete. Your trees, photos, propagation batches and planner tasks are included.');
 }
@@ -258,6 +279,8 @@ async function runSync() {
 function scheduleSync() {
   localDirty = true;
   lastLocalChangeAt = Date.now();
+  const meta = readSyncMeta();
+  writeSyncMeta({ ...meta, pending: true });
   setSyncState(navigator.onLine ? '● Changes waiting to sync' : '● Offline · saved on device');
   if (!navigator.onLine) return;
   clearTimeout(syncTimer);
@@ -269,6 +292,15 @@ window.addEventListener('online', () => {
   setTimeout(runSync, 700);
 });
 window.addEventListener('offline', () => setSyncState('● Offline · saved on device'));
+// Check for changes made on another device when this app is reopened or resumed.
+window.addEventListener('focus', () => { if (navigator.onLine) runSync(); });
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible' && navigator.onLine) runSync();
+});
+// A light polling check keeps two open devices reasonably up to date.
+setInterval(() => {
+  if (navigator.onLine && document.visibilityState === 'visible') runSync();
+}, 20000);
 
 async function manualCheckCloud() {
   if (!navigator.onLine) { cloudMessage('You are offline. Your records remain saved on this device.'); return; }
@@ -290,7 +322,7 @@ async function manualCheckCloud() {
   lastCloudAt = cloud.updated_at;
   firstSyncReady = true;
   localDirty = false;
-  writeSyncMeta({ initialized: true, lastCloudAt });
+  writeSyncMeta({ initialized: true, lastCloudAt, pending: false });
   await refreshJournalViews();
   setSyncState('● Synced');
   cloudMessage('Latest cloud journal loaded successfully.');
@@ -337,8 +369,12 @@ authClient.auth.onAuthStateChange((event, session) => {
     setSyncState('● Saved on device');
   }
 });
-setTimeout(() => {
-  authClient.auth.getSession().then(({ data }) => {
+setTimeout(async () => {
+  try {
+    if (window.journalReady) await window.journalReady;
+    const { data } = await authClient.auth.getSession();
     if (data?.session?.user) runSync();
-  });
+  } catch (error) {
+    console.error('Root to Bonsai startup sync:', error);
+  }
 }, 900);

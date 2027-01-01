@@ -67,3 +67,8 @@ is not uploaded automatically and should not be committed to the public GitHub r
 - If a conflict is detected, the app displays a warning and requires the user to review the cloud version. It does not silently merge records.
 - This is a guarded single-user multi-device snapshot sync, not a field-level merge engine. Avoid editing the same journal simultaneously on two devices.
 - Keep using the downloaded JSON export as an independent backup.
+
+
+## Automatic cloud sync v0.4
+
+See `AUTOSYNC_V0.4_INSTRUCTIONS.txt` for deployment and testing. This release uses guarded whole-journal snapshots with conflict detection; it is not yet a per-record merge engine. Keep downloaded JSON backups.

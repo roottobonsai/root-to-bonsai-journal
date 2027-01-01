@@ -31,18 +31,18 @@
 <div class="pagehead"><div><p class="eyebrow">PLAN YOUR NEXT STEPS</p><h1>Development planner</h1><p class="muted">Plan carefully. Let the tree set the pace.</p></div><button class="primary" id="addTask">＋ Add task</button></div><div id="taskList"></div>
 </section>
 </main>
-<footer><span>ROOT TO BONSAI · TREE JOURNAL</span><span>Version 0.2.2 · Backup edition</span></footer>
+<footer><span>ROOT TO BONSAI · TREE JOURNAL</span><span>Version 0.4 · Automatic sync edition</span></footer>
 <div id="modal" class="modal" aria-hidden="true"><div class="modal-card"><div class="modal-head"><h2 id="modalTitle">Add record</h2><button class="icon-btn" id="closeModal" aria-label="Close">✕</button></div><form id="modalForm"><div id="modalFields"></div><div class="modal-actions"><button type="button" class="secondary" id="cancelModal">Cancel</button><button class="primary" type="submit" id="saveModal">Save</button></div></form></div></div>
 <div id="accountModal" class="modal" aria-hidden="true"><div class="modal-card account-card"><div class="modal-head"><h2>Root to Bonsai account</h2><button class="icon-btn" id="closeAccount" aria-label="Close">✕</button></div><p class="muted" id="accountStatus">Sign in or create an account. Your tree records remain safely stored on this device for now.</p><div id="authFormArea"><label for="authEmail">Email address</label><input class="field" id="authEmail" type="email" autocomplete="email" placeholder="you@example.com"><label for="authPassword">Password</label><input class="field" id="authPassword" type="password" autocomplete="current-password" placeholder="At least 8 characters"><div class="auth-actions"><button class="primary" id="signInButton" type="button">Log in</button><button class="secondary" id="signUpButton" type="button">Create account</button></div><button class="text-btn" id="resetPasswordButton" type="button">Forgot password?</button></div><div id="signedInArea" hidden>
 <p id="signedInEmail"></p>
 <div class="auth-actions">
-<button class="primary" id="cloudBackupButton" type="button">Back up to cloud</button>
-<button class="secondary" id="cloudRestoreButton" type="button">Restore from cloud</button>
+<button class="primary" id="cloudBackupButton" type="button">Sync now</button>
+<button class="secondary" id="cloudRestoreButton" type="button">Check cloud</button>
 </div>
-<p class="muted" id="cloudStatus">Your records are still stored on this device until you back them up.</p>
+<p class="muted" id="cloudStatus">Automatic sync is enabled when you are online. Changes are saved on this device first.</p>
 <button class="secondary" id="signOutButton" type="button">Log out</button>
 </div>
-<p class="auth-note">Cloud backup is separate from your on-device records. Always keep your downloaded backup too.</p></div></div>
+<p class="auth-note">Automatic sync saves changes to this device first, then syncs when online. Keep a downloaded backup as an extra safety copy.</p></div></div>
 <div id="photoViewer" class="photo-viewer" aria-hidden="true" role="dialog" aria-label="Full-screen tree photo"><button id="closePhotoViewer" class="photo-viewer-close" aria-label="Close photo">✕</button><img id="fullPhoto" alt="Full-size tree photograph"><div id="photoViewerCaption" class="photo-viewer-caption"></div></div>
 <input type="file" id="photoPicker" accept="image/*" capture="environment" hidden>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script><script src="app.js"></script><script src="auth.js"></script><script>document.getElementById("backupButton").addEventListener("click",exportBackup);</script>
