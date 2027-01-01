@@ -58,3 +58,12 @@ For a private app with real personal tree data, we should add authentication and
 Use the **Backup** button in the app header to download a JSON backup of your tree profiles,
 photographs, propagation batches and planner tasks. Keep this file somewhere safe. The backup
 is not uploaded automatically and should not be committed to the public GitHub repository.
+
+
+## v0.4 automatic sync notes
+- Local IndexedDB remains the immediate save location and works offline.
+- Signed-in devices automatically check and sync the complete journal snapshot, including embedded tree photos.
+- Sync uses a cloud timestamp check and refuses to overwrite a cloud version changed by another device since this device last synced.
+- If a conflict is detected, the app displays a warning and requires the user to review the cloud version. It does not silently merge records.
+- This is a guarded single-user multi-device snapshot sync, not a field-level merge engine. Avoid editing the same journal simultaneously on two devices.
+- Keep using the downloaded JSON export as an independent backup.
