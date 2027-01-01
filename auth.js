@@ -14,6 +14,8 @@ byId('accountButton').addEventListener('click', showAccount);
 byId('closeAccount').addEventListener('click', hideAccount);
 accountModal.addEventListener('click', e => { if (e.target === accountModal) hideAccount(); });
 function message(text) { byId('accountStatus').textContent = text; }
+function cloudMessage(text) { byId('cloudStatus').textContent = text; }
+const CLOUD_TABLE = 'user_journals';
 function emailValue() { return byId('authEmail').value.trim(); }
 function passwordValue() { return byId('authPassword').value; }
 function setBusy(button, busy, label) { button.disabled = busy; if (busy) button.dataset.oldLabel = button.textContent; button.textContent = busy ? label : (button.dataset.oldLabel || button.textContent); }
@@ -27,9 +29,11 @@ async function refreshAccount() {
     byId('signedInEmail').textContent = 'Logged in as ' + (session.user.email || 'your account');
     message('Your account is active. Your existing tree records are still stored on this device.');
     byId('accountButton').textContent = 'My account';
+    cloudMessage('Your records are still stored on this device until you back them up.');
   } else {
     message('Sign in or create an account. Your tree records remain safely stored on this device for now.');
     byId('accountButton').textContent = 'Account';
+    cloudMessage('Log in to back up or restore your journal.');
   }
 }
 byId('signUpButton').addEventListener('click', async () => {
@@ -73,3 +77,82 @@ byId('signOutButton').addEventListener('click', async () => {
 });
 authClient.auth.onAuthStateChange(() => { refreshAccount(); });
 refreshAccount();
+
+
+// Cloud backup is deliberately manual in this first safe release.
+// It does not automatically overwrite local records or silently merge devices.
+async function collectLocalJournal() {
+  const [trees, batches, tasks] = await Promise.all([
+    all('trees'), all('batches'), all('tasks')
+  ]);
+  return { trees, batches, tasks };
+}
+async function getSignedInUser() {
+  const { data, error } = await authClient.auth.getUser();
+  if (error) throw error;
+  if (!data.user) throw new Error('Please log in first.');
+  return data.user;
+}
+byId('cloudBackupButton').addEventListener('click', async () => {
+  const button = byId('cloudBackupButton');
+  button.disabled = true;
+  button.textContent = 'Backing up…';
+  try {
+    const user = await getSignedInUser();
+    const journal = await collectLocalJournal();
+    const recordCount = journal.trees.length + journal.batches.length + journal.tasks.length;
+    if (!recordCount) throw new Error('There are no local records to back up yet.');
+    const payload = {
+      app: 'Root to Bonsai – Tree Journal',
+      formatVersion: 1,
+      backedUpAt: new Date().toISOString(),
+      data: journal
+    };
+    const { error } = await authClient.from(CLOUD_TABLE).upsert({
+      user_id: user.id,
+      payload,
+      updated_at: new Date().toISOString()
+    }, { onConflict: 'user_id' });
+    if (error) throw error;
+    cloudMessage(`Cloud backup complete: ${journal.trees.length} tree(s), ${journal.batches.length} seed batch(es), and ${journal.tasks.length} task(s).`);
+  } catch (error) {
+    console.error(error);
+    cloudMessage('Cloud backup failed: ' + error.message);
+  } finally {
+    button.disabled = false;
+    button.textContent = 'Back up to cloud';
+  }
+});
+byId('cloudRestoreButton').addEventListener('click', async () => {
+  const button = byId('cloudRestoreButton');
+  button.disabled = true;
+  button.textContent = 'Checking cloud…';
+  try {
+    const user = await getSignedInUser();
+    const local = await collectLocalJournal();
+    const localCount = local.trees.length + local.batches.length + local.tasks.length;
+    if (localCount) {
+      throw new Error('This device already has records. To protect them, restore is only allowed on an empty device in this first release. Your current records have not been changed.');
+    }
+    const { data, error } = await authClient.from(CLOUD_TABLE)
+      .select('payload, updated_at').eq('user_id', user.id).maybeSingle();
+    if (error) throw error;
+    if (!data?.payload?.data) throw new Error('No cloud backup was found for this account.');
+    const journal = data.payload.data;
+    const trees = Array.isArray(journal.trees) ? journal.trees : [];
+    const batches = Array.isArray(journal.batches) ? journal.batches : [];
+    const tasks = Array.isArray(journal.tasks) ? journal.tasks : [];
+    if (!confirm(`Restore ${trees.length} tree(s), ${batches.length} seed batch(es), and ${tasks.length} task(s) onto this empty device?`)) return;
+    for (const item of trees) { await put('trees', item); }
+    for (const item of batches) { await put('batches', item); }
+    for (const item of tasks) { await put('tasks', item); }
+    await renderDashboard();
+    cloudMessage(`Restore complete. ${trees.length} tree(s), ${batches.length} seed batch(es), and ${tasks.length} task(s) restored. Please check your records.`);
+  } catch (error) {
+    console.error(error);
+    cloudMessage('Restore not completed: ' + error.message);
+  } finally {
+    button.disabled = false;
+    button.textContent = 'Restore from cloud';
+  }
+});
